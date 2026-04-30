@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Smart Chat – Automação Inteligente</title>
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script type="text/babel" src="tweaks-panel.jsx"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Syne:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --brand: #9D7BFA;
+    --brand-dark: #7C5CE8;
+    --brand-light: #C4AEFF;
+    --bg: #F8F9FF;
+    --bg-card: #FFFFFF;
+    --text: #2D3748;
+    --text-muted: #718096;
+    --border: rgba(157,123,250,0.15);
+  }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    overflow-x: hidden;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 60px; height: 68px;
+    background: rgba(248,249,255,0.85);
+    backdrop-filter: blur(18px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800; font-size: 22px;
+    color: var(--brand);
+    letter-spacing: -0.5px;
+  }
+  .nav-logo span { color: var(--text); }
+  .nav-logo-wrap {
+    width: 160px; height: 46px;
+    overflow: hidden;
+    display: flex; align-items: flex-start; flex-shrink: 0;
+  }
+  .nav-logo-img {
+    width: 540px; height: auto;
+    flex-shrink: 0;
+  }
+  .nav-links {
+    display: flex; gap: 36px; align-items: center;
+    list-style: none;
+  }
+  .nav-links a {
+    text-decoration: none; font-size: 14px; font-weight: 500;
+    color: var(--text-muted); transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--brand); }
+  .nav-cta {
+    background: var(--brand);
+    color: white; border: none; cursor: pointer;
+    font-family: 'Inter', sans-serif; font-weight: 600; font-size: 14px;
+    padding: 10px 22px; border-radius: 50px;
+    transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
+    box-shadow: 0 4px 14px rgba(157,123,250,0.35);
+  }
+  .nav-cta:hover {
+    background: var(--brand-dark);
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(157,123,250,0.45);
+  }
+
+  /* ── HERO ── */
+  #hero {
+    position: relative; min-height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden; padding-top: 68px;
+  }
+  .aurora-layer {
+    position: absolute; inset: -20px;
+    background-image:
+      repeating-linear-gradient(100deg, #fff 0%, #fff 7%, transparent 10%, transparent 12%, #fff 16%),
+      repeating-linear-gradient(100deg, #9D7BFA 10%, #a78bfa 15%, #c4b5fd 20%, #e0d7ff 25%, #818cf8 30%);
+    background-size: 300% 300%, 200% 200%;
+    background-position: 50% 50%, 50% 50%;
+    filter: blur(12px);
+    opacity: 0.45;
+    animation: aurora 40s linear infinite;
+    mask-image: radial-gradient(ellipse at 70% 0%, black 10%, transparent 65%);
+    -webkit-mask-image: radial-gradient(ellipse at 70% 0%, black 10%, transparent 65%);
+  }
+  @keyframes aurora {
+    from { background-position: 50% 50%, 50% 50%; }
+    to   { background-position: 350% 50%, 350% 50%; }
+  }
+  .aurora-layer::after {
+    content: '';
+    position: absolute; inset: 0;
+    background-image:
+      repeating-linear-gradient(100deg, #fff 0%, #fff 7%, transparent 10%, transparent 12%, #fff 16%),
+      repeating-linear-gradient(100deg, #9D7BFA 10%, #a78bfa 15%, #c4b5fd 20%, #e0d7ff 25%, #818cf8 30%);
+    background-size: 200% 100%;
+    background-attachment: fixed;
+    animation: aurora 30s linear infinite reverse;
+    mix-blend-mode: difference;
+  }
+  .hero-content {
+    position: relative; z-index: 2;
+    display: flex; flex-direction: column; align-items: center;
+    text-align: center; max-width: 860px;
+    padding: 80px 40px;
+    animation: fadeUp 0.9s cubic-bezier(0.16,1,0.3,1) both;
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(36px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(157,123,250,0.12); border: 1px solid rgba(157,123,250,0.3);
+    border-radius: 50px; padding: 6px 16px;
+    font-size: 12px; font-weight: 600; letter-spacing: 0.06em;
+    color: var(--brand); text-transform: uppercase; margin-bottom: 28px;
+  }
+  .hero-badge .dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--brand);
+    box-shadow: 0 0 0 3px rgba(157,123,250,0.3);
+    animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%,100% { box-shadow: 0 0 0 3px rgba(157,123,250,0.3); }
+    50%      { box-shadow: 0 0 0 6px rgba(157,123,250,0.1); }
+  }
+  .hero-headline {
+    font-family: 'DM Serif Display', Georgia, serif;
+    font-size: clamp(38px, 4.8vw, 68px);
+    font-weight: 400; line-height: 1.1;
+    letter-spacing: -0.5px; color: #2D3748;
+    margin-bottom: 28px;
+    max-width: 860px;
+  }
+  .hero-headline em {
+    font-style: normal;
+    color: inherit;
+    background: none;
+    -webkit-text-fill-color: inherit;
+  }
+  .hero-sub {
+    font-size: clamp(15px, 1.3vw, 18px); line-height: 1.75; color: var(--text-muted);
+    max-width: 520px; margin-bottom: 48px; font-weight: 400; letter-spacing: 0.01em;
+    text-wrap: balance;
+  }
+  .hero-actions { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; justify-content: center; }
+  .btn-primary {
+    background: var(--brand);
+    color: white; border: none; cursor: pointer;
+    font-family: 'Inter', sans-serif; font-weight: 700; font-size: 15px;
+    padding: 16px 34px; border-radius: 50px;
+    box-shadow: 0 8px 24px rgba(157,123,250,0.4);
+    transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
+    letter-spacing: 0.01em;
+  }
+  .btn-primary:hover {
+    background: var(--brand-dark);
+    transform: translateY(-2px);
+    box-shadow: 0 12px 32px rgba(157,123,250,0.5);
+  }
+  .btn-secondary {
+    background: transparent; color: var(--text); cursor: pointer;
+    font-family: 'Inter', sans-serif; font-weight: 500; font-size: 15px;
+    padding: 16px 28px; border-radius: 50px;
+    border: 1.5px solid rgba(45,55,72,0.15);
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .btn-secondary:hover { border-color: var(--brand); color: var(--brand); }
+
+  /* ── VIDEO ── */
+  #video { padding: 0 60px 120px; position: relative; z-index: 2; }
+  .video-wrap {
+    max-width: 900px; margin: 0 auto;
+    border-radius: 20px; overflow: hidden;
+    box-shadow: 0 30px 80px rgba(157,123,250,0.18), 0 2px 4px rgba(0,0,0,0.06);
+    border: 1px solid var(--border);
+    background: linear-gradient(135deg, #1a1033 0%, #0f0c24 100%);
+    aspect-ratio: 16/9;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 20px; cursor: pointer; position: relative;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .video-wrap:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 40px 100px rgba(157,123,250,0.25);
+  }
+  .play-btn {
+    width: 72px; height: 72px; border-radius: 50%;
+    background: rgba(255,255,255,0.12);
+    border: 2px solid rgba(255,255,255,0.25);
+    display: flex; align-items: center; justify-content: center;
+    backdrop-filter: blur(10px);
+    transition: background 0.2s, transform 0.15s;
+  }
+  .video-wrap:hover .play-btn { background: rgba(157,123,250,0.5); transform: scale(1.1); }
+  .play-btn svg { margin-left: 4px; }
+  .video-caption {
+    color: rgba(255,255,255,0.6); font-size: 14px; font-weight: 400;
+    max-width: 420px; text-align: center; line-height: 1.5;
+  }
+  .video-glow {
+    position: absolute; inset: 0; border-radius: 20px;
+    background: radial-gradient(ellipse at 30% 50%, rgba(157,123,250,0.2) 0%, transparent 60%);
+  }
+
+  /* ── LOGOS ── */
+  #logos {
+    padding: 60px; display: flex; flex-direction: column; align-items: center; gap: 28px;
+    border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+  }
+  .logos-label { font-size: 13px; color: var(--text-muted); font-weight: 500; letter-spacing: 0.05em; text-transform: uppercase; }
+  .logos-row { display: flex; gap: 48px; align-items: center; flex-wrap: wrap; justify-content: center; }
+  .logo-item {
+    font-family: 'Syne', sans-serif; font-weight: 700; font-size: 16px;
+    color: var(--text-muted); opacity: 0.5; letter-spacing: -0.5px;
+    transition: opacity 0.2s;
+  }
+  .logo-item:hover { opacity: 0.85; }
+
+  /* ── GLOBAL TYPE SYSTEM ── */
+  h1, h2, h3 {
+    font-family: 'DM Serif Display', Georgia, serif;
+    font-weight: 400; color: #2D3748; text-wrap: balance;
+  }
+  /* ── SECTION HEADER ── */
+  .section-header {
+    display: flex; flex-direction: column;
+    align-items: center; text-align: center;
+    max-width: 620px; margin: 0 auto 64px;
+  }
+  .section-label {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 11px; font-weight: 600; letter-spacing: 0.1em;
+    color: var(--brand); text-transform: uppercase; margin-bottom: 14px;
+  }
+  .section-title {
+    font-family: 'DM Serif Display', Georgia, serif; font-weight: 400;
+    font-size: clamp(28px, 3vw, 44px); line-height: 1.12;
+    color: #2D3748; margin-bottom: 14px; text-wrap: balance;
+  }
+  .section-sub {
+    font-size: 16px; color: var(--text-muted); line-height: 1.7;
+    font-weight: 400; text-wrap: balance;
+  }
+  /* ── BENEFITS ── */
+  #benefits { padding: 120px 60px; }
+  .benefits-header { /* inherits section-header centering */ }
+  .benefits-grid {
+    max-width: 1320px; margin: 0 auto;
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px;
+  }
+  .benefit-card {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: 20px; padding: 40px;
+    transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s;
+    cursor: default; position: relative; overflow: hidden;
+  }
+  .benefit-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, var(--brand), transparent);
+    opacity: 0; transition: opacity 0.3s;
+  }
+  .benefit-card:hover {
+    border-color: rgba(157,123,250,0.35);
+    box-shadow: 0 12px 40px rgba(157,123,250,0.1);
+    transform: translateY(-3px);
+  }
+  .benefit-card:hover::before { opacity: 1; }
+  .benefit-icon {
+    width: 64px; height: 64px; border-radius: 18px;
+    background: rgba(157,123,250,0.1);
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 28px; flex-shrink: 0;
+  }
+  .benefit-icon svg { width: 28px; height: 28px; }
+  .benefit-title {
+    font-family: 'DM Serif Display', Georgia, serif; font-size: 22px; font-weight: 400;
+    color: #2D3748; margin-bottom: 12px; letter-spacing: 0;
+  }
+  .benefit-desc { font-size: 15px; color: var(--text-muted); line-height: 1.65; margin-bottom: 24px; }
+  .benefit-list { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+  .benefit-list li {
+    font-size: 14px; color: var(--text-muted); display: flex; gap: 10px; align-items: center;
+  }
+  .benefit-list li .check {
+    flex-shrink: 0; width: 20px; height: 20px; border-radius: 50%;
+    background: var(--brand); display: flex; align-items: center; justify-content: center;
+  }
+
+  /* ── FEATURE STRIP ── */
+  #strip {
+    border-radius: 24px;
+    background: linear-gradient(135deg, #1a1033 0%, #100d24 100%);
+    padding: 72px 80px;
+    position: relative; overflow: hidden;
+    max-width: 1320px; margin-left: auto; margin-right: auto;
+  }
+  .strip-glow {
+    position: absolute; top: -100px; right: -100px;
+    width: 500px; height: 500px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(157,123,250,0.3) 0%, transparent 65%);
+    pointer-events: none;
+  }
+  .strip-glow2 {
+    position: absolute; bottom: -80px; left: 0;
+    width: 300px; height: 300px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(91,138,245,0.2) 0%, transparent 65%);
+    pointer-events: none;
+  }
+  .strip-content { position: relative; z-index: 2; }
+  .strip-title {
+    font-family: 'DM Serif Display', Georgia, serif;
+    font-size: clamp(28px, 3vw, 44px);
+    font-weight: 400; color: white; letter-spacing: 0;
+    line-height: 1.12; margin-bottom: 16px;
+  }
+  .strip-title em { font-style: italic; color: var(--brand-light); }
+  .strip-sub { font-size: 15px; color: rgba(255,255,255,0.55); line-height: 1.7; max-width: 480px; margin-bottom: 40px; font-weight: 400; }
+  .strip-stats {
+    display: flex; gap: 48px; flex-wrap: wrap;
+  }
+  .strip-stat-value {
+    font-family: 'DM Serif Display', Georgia, serif; font-size: 46px; font-weight: 400;
+    color: white; letter-spacing: -1px; line-height: 1;
+  }
+  .strip-stat-value span { color: var(--brand-light); }
+  .strip-stat-label { font-size: 13px; color: rgba(255,255,255,0.45); margin-top: 4px; }
+  .strip-cta {
+    margin-top: 44px;
+    background: var(--brand); color: white; border: none; cursor: pointer;
+    font-family: 'Inter', sans-serif; font-weight: 700; font-size: 15px;
+    padding: 16px 34px; border-radius: 50px;
+    box-shadow: 0 8px 24px rgba(157,123,250,0.4);
+    transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
+  }
+  .strip-cta:hover { background: var(--brand-dark); transform: translateY(-2px); box-shadow: 0 12px 32px rgba(157,123,250,0.5); }
+
+  /* ── INTEGRATIONS ── */
+  #integrations { padding: 120px 60px; }
+  .integrations-inner { max-width: 1320px; margin: 0 auto; }
+  .integrations-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 56px;
+  }
+  .integration-chip {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: 14px; padding: 20px 24px;
+    display: flex; align-items: center; gap: 14px;
+    font-size: 15px; font-weight: 500; color: var(--text);
+    transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s;
+    cursor: default;
+  }
+  .integration-chip:hover {
+    border-color: rgba(157,123,250,0.4);
+    box-shadow: 0 6px 20px rgba(157,123,250,0.1);
+    transform: translateY(-2px);
+  }
+  .int-icon {
+    width: 38px; height: 38px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; flex-shrink: 0;
+  }
+
+  /* ── CTA BAND ── */
+  #cta-band { padding: 140px 60px; text-align: center; }
+  .cta-inner { max-width: 700px; margin: 0 auto; }
+  .cta-title {
+    font-family: 'DM Serif Display', Georgia, serif;
+    font-size: clamp(32px, 3.8vw, 56px);
+    font-weight: 400; letter-spacing: 0; color: #2D3748;
+    line-height: 1.1; margin-bottom: 20px; text-wrap: balance;
+  }
+  .cta-title em { font-style: italic; color: var(--brand); }
+  .cta-sub { font-size: 17px; color: var(--text-muted); line-height: 1.65; margin-bottom: 48px; }
+  .cta-actions { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+
+  /* ── FOOTER ── */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 60px;
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 28px;
+  }
+  .footer-brand .nav-logo { font-size: 20px; }
+  .footer-tagline { font-size: 13px; color: var(--text-muted); margin-top: 4px; }
+  .footer-links { display: flex; gap: 28px; flex-wrap: wrap; }
+  .footer-links a {
+    font-size: 13px; color: var(--text-muted); text-decoration: none;
+    transition: color 0.2s;
+  }
+  .footer-links a:hover { color: var(--brand); }
+  .footer-copy { font-size: 12px; color: var(--text-muted); opacity: 0.6; }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 1024px) {
+    .benefits-grid { grid-template-columns: 1fr; }
+    .integrations-grid { grid-template-columns: repeat(2, 1fr); }
+    .strip-grid { grid-template-columns: 1fr !important; gap: 48px !important; }
+    #strip { padding: 52px 48px; }
+    #strip-section { padding: 80px 40px !important; }
+  }
+
+  @media (max-width: 768px) {
+    nav { padding: 0 24px; }
+    .nav-links { display: none; }
+
+    .hero-content { padding: 60px 24px; }
+
+    #video { padding: 0 24px 80px; }
+
+    #logos { padding: 40px 24px; gap: 16px; }
+    .logos-row { gap: 20px; }
+
+    #benefits { padding: 80px 24px; }
+    .benefit-card { padding: 28px; }
+
+    #strip-section { padding: 60px 24px !important; }
+    #strip { padding: 44px 28px; }
+    .strip-stats { gap: 28px; }
+
+    #integrations { padding: 80px 24px; }
+
+    #cta-band { padding: 80px 24px; }
+
+    footer {
+      padding: 40px 24px;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 20px;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .integrations-grid { grid-template-columns: 1fr; }
+
+    .strip-stat-value { font-size: 36px; }
+    #strip { padding: 36px 20px; }
+
+    .hero-actions { flex-direction: column; width: 100%; }
+    .btn-primary, .btn-secondary { width: 100%; justify-content: center; }
+
+    .cta-actions { flex-direction: column; width: 100%; }
+    .cta-actions .btn-primary,
+    .cta-actions .btn-secondary { width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo-wrap">
+    <img src="Assets/Design sem nome.svg" alt="Smart Chat" class="nav-logo-img" />
+  </div>
+  <ul class="nav-links">
+    <li><a href="#benefits">Recursos</a></li>
+    <li><a href="#integrations">Integrações</a></li>
+    <li><a href="#cta-band">Preços</a></li>
+  </ul>
+  <button class="nav-cta" onclick="window.open('https://app.usesmartchat.com/signup','_blank')">Começar agora</button>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="aurora-layer"></div>
+  <div class="hero-content">
+    <div class="hero-badge"><span class="dot"></span> API Oficial · WhatsApp · Instagram · E-mail</div>
+    <h1 class="hero-headline">
+      Transforme seu atendimento com Agentes Autônomos
+    </h1>
+    <p class="hero-sub">
+      Conecte WhatsApp e Instagram para executar tarefas complexas — de qualificação de leads a atualização de CRM, no piloto automático.
+    </p>
+    <div class="hero-actions">
+      <button class="btn-primary" onclick="window.open('https://app.usesmartchat.com/signup','_blank')">
+        Quero Testar a Smart Chat Agora
+      </button>
+      <button class="btn-secondary" onclick="document.getElementById('video').scrollIntoView({behavior:'smooth'})">
+        Ver demonstração ↓
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- VIDEO -->
+<section id="video">
+  <div class="video-wrap" role="button" aria-label="Reproduzir vídeo de apresentação">
+    <div class="video-glow"></div>
+    <div class="play-btn">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+        <path d="M8 5.14v13.72c0 .9 1.02 1.42 1.78.9l10.46-6.86a1.1 1.1 0 0 0 0-1.8L9.78 4.24C9.02 3.72 8 4.24 8 5.14Z" fill="white"/>
+      </svg>
+    </div>
+    <p class="video-caption">Veja a Smart Chat em ação e entenda como a IA pode trabalhar por você 24/7</p>
+  </div>
+</section>
+
+<!-- LOGOS -->
+<section id="logos">
+  <div class="logos-label">Integrações que você já conhece</div>
+  <div class="logos-row">
+    <div class="logo-item">WhatsApp</div>
+    <div class="logo-item">RD Station</div>
+    <div class="logo-item">Kommo CRM</div>
+    <div class="logo-item">Google Agenda</div>
+    <div class="logo-item">Instagram</div>
+    <div class="logo-item">OpenAI</div>
+    <div class="logo-item">Stripe</div>
+  </div>
+</section>
+
+<!-- BENEFITS -->
+<section id="benefits">
+  <div class="benefits-header section-header">
+    <div class="section-label">
+      <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><circle cx="6" cy="6" r="5" fill="currentColor" opacity="0.25"/><circle cx="6" cy="6" r="3" fill="currentColor"/></svg>
+      Funcionalidades
+    </div>
+    <h2 class="section-title">Inteligência que<br>Executa, não apenas responde</h2>
+    <p class="section-sub">Esqueça chatbots limitados. Com integrações via MCPs e API Oficial, você automatiza o trabalho pesado do início ao fim.</p>
+  </div>
+  <div class="benefits-grid">
+    <!-- Card 1 -->
+    <div class="benefit-card">
+      <div class="benefit-icon">
+        <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="4" y="8" width="20" height="14" rx="3" stroke="#9D7BFA" stroke-width="1.8"/>
+          <path d="M9 13h10M9 17h6" stroke="#9D7BFA" stroke-width="1.8" stroke-linecap="round"/>
+          <circle cx="14" cy="5" r="2" fill="#9D7BFA" opacity="0.5"/>
+          <path d="M14 7v1" stroke="#9D7BFA" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="benefit-title">Gestão de CRM Automática</div>
+      <p class="benefit-desc">Extraia dados valiosos das conversas e preencha seu CRM sem tocar no teclado. Qualificação e atualização em tempo real.</p>
+      <ul class="benefit-list">
+        <li><span class="check"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 5l2.5 2.5L8 3" stroke="white" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Extração automática de dados das conversas</li>
+        <li><span class="check"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 5l2.5 2.5L8 3" stroke="white" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Atualização de TAGs de prioridade instantânea</li>
+        <li><span class="check"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 5l2.5 2.5L8 3" stroke="white" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Sincronização com RD Station e Kommo</li>
+      </ul>
+    </div>
+    <!-- Card 2 -->
+    <div class="benefit-card">
+      <div class="benefit-icon">
+        <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="14" cy="14" r="9" stroke="#9D7BFA" stroke-width="1.8"/>
+          <path d="M14 9v10M11 11.5c0-1.4 1.3-2.5 3-2.5s3 1.1 3 2.5c0 1.4-1.3 2-3 2s-3 .6-3 2c0 1.4 1.3 2.5 3 2.5s3-1.1 3-2.5" stroke="#9D7BFA" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="benefit-title">Recuperação de Vendas e Cobrança</div>
+      <p class="benefit-desc">Agentes focados em cobrar inadimplentes e realizar follow-ups de leads que não respondem há mais de 3 dias.</p>
+      <ul class="benefit-list">
+        <li><span class="check"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 5l2.5 2.5L8 3" stroke="white" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Cobrança automática de inadimplentes</li>
+        <li><span class="check"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 5l2.5 2.5L8 3" stroke="white" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Follow-up após 3 dias sem resposta</li>
+        <li><span class="check"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 5l2.5 2.5L8 3" stroke="white" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Recuperação de carrinho abandonado</li>
+      </ul>
+    </div>
+    <!-- Card 3 -->
+    <div class="benefit-card">
+      <div class="benefit-icon">
+        <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M6 10h4M6 14h8M6 18h6" stroke="#9D7BFA" stroke-width="1.8" stroke-linecap="round"/>
+          <rect x="4" y="5" width="20" height="18" rx="3" stroke="#9D7BFA" stroke-width="1.8"/>
+          <circle cx="20" cy="10" r="3" fill="rgba(157,123,250,0.2)" stroke="#9D7BFA" stroke-width="1.8"/>
+          <path d="M20 9v2" stroke="#9D7BFA" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="benefit-title">Construtor de Fluxos com IA</div>
+      <p class="benefit-desc">Crie jornadas personalizadas com um editor visual intuitivo. Use a IA para resolver tickets de suporte nível 1 automaticamente.</p>
+      <ul class="benefit-list">
+        <li><span class="check"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 5l2.5 2.5L8 3" stroke="white" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Editor visual drag-and-drop</li>
+        <li><span class="check"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 5l2.5 2.5L8 3" stroke="white" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Resolução automática de tickets nível 1</li>
+        <li><span class="check"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 5l2.5 2.5L8 3" stroke="white" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Pré-qualificação antes do atendimento humano</li>
+      </ul>
+    </div>
+    <!-- Card 4 -->
+    <div class="benefit-card">
+      <div class="benefit-icon">
+        <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M5 20l5-5 4 3 5-7 4 4" stroke="#9D7BFA" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <rect x="4" y="4" width="20" height="20" rx="3" stroke="#9D7BFA" stroke-width="1.8"/>
+        </svg>
+      </div>
+      <div class="benefit-title">Retenção e Engajamento</div>
+      <p class="benefit-desc">Workers monitoram quem não acessa sua plataforma há algum tempo e realizam reengajamento automático — nenhum cliente esquecido.</p>
+      <ul class="benefit-list">
+        <li><span class="check"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 5l2.5 2.5L8 3" stroke="white" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Monitoramento de inatividade em tempo real</li>
+        <li><span class="check"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 5l2.5 2.5L8 3" stroke="white" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Campanhas de reengajamento automático</li>
+        <li><span class="check"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 5l2.5 2.5L8 3" stroke="white" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Segmentação inteligente por comportamento</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- STRIP -->
+<section id="strip-section" style="padding: 120px 60px;">
+  <div id="strip">
+    <div class="strip-glow"></div>
+    <div class="strip-glow2"></div>
+    <div class="strip-content">
+      <div class="strip-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center;">
+        <div>
+          <div class="section-label" style="color:var(--brand-light);">SDR Digital com IA</div>
+          <h3 class="strip-title">Seu time de vendas <em>nunca para</em> — mesmo dormindo</h3>
+          <p class="strip-sub">Deixe que a IA identifique quem está pronto para comprar e passe os leads quentes diretamente para o time de vendas, com contexto completo da conversa.</p>
+          <button class="strip-cta" onclick="window.open('https://app.usesmartchat.com/signup','_blank')">Quero um SDR com IA</button>
+        </div>
+        <div class="strip-stats">
+          <div>
+            <div class="strip-stat-value">24<span>/7</span></div>
+            <div class="strip-stat-label">Operação ininterrupta</div>
+          </div>
+          <div>
+            <div class="strip-stat-value">3<span>x</span></div>
+            <div class="strip-stat-label">Mais leads qualificados</div>
+          </div>
+          <div style="width:100%;margin-top:32px;">
+            <div class="strip-stat-value">98<span>%</span></div>
+            <div class="strip-stat-label">Taxa de entrega via API Oficial</div>
+          </div>
+          <div style="margin-top:0;">
+            <div class="strip-stat-value">60<span>s</span></div>
+            <div class="strip-stat-label">Tempo médio de resposta</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+
+<!-- CTA BAND -->
+<section id="cta-band">
+  <div class="cta-inner" style="display:flex;flex-direction:column;align-items:center;text-align:center;">
+    <h2 class="cta-title">Pronto para <em>automatizar</em> o seu atendimento?</h2>
+    <p class="cta-sub">Comece agora com a Smart Chat e veja seus agentes de IA trabalhando por você em menos de 24 horas. Sem necessidade de cartão de crédito para o teste.</p>
+    <div class="cta-actions">
+      <button class="btn-primary" onclick="window.open('https://app.usesmartchat.com/signup','_blank')">Quero Testar a Smart Chat Agora</button>
+      <button class="btn-secondary">Falar com um especialista</button>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-brand">
+    <div class="nav-logo">Smart<span>Chat</span></div>
+    <div class="footer-tagline">Automação Inteligente para E-commerce e Negócios Digitais</div>
+  </div>
+  <div class="footer-links">
+    <a href="#">API Oficial</a>
+    <a href="#">Termos de Uso</a>
+    <a href="#">Suporte</a>
+    <a href="https://usesmartchat.com" target="_blank">usesmartchat.com</a>
+  </div>
+  <div class="footer-copy">© 2026 Smart Chat. Todos os direitos reservados.</div>
+</footer>
+
+<!-- TWEAKS -->
+<script type="text/babel">
+const { useState, useEffect } = React;
+
+const TWEAK_DEFAULS = /*EDITMODE-BEGIN*/{
+  "brandColor": "#9D7BFA",
+  "heroStyle": "aurora",
+  "cardStyle": "bordered",
+  "fontSize": "default"
+}/*EDITMODE-END*/;
+
+function SmartChatTweaks() {
+  const [tweaks, setTweak] = useTweaks(TWEAK_DEFAULS);
+
+  useEffect(() => {
+    document.documentElement.style.setProperty('--brand', tweaks.brandColor);
+    // Derive dark/light from brandColor
+    const hex = tweaks.brandColor.replace('#','');
+    const r = parseInt(hex.slice(0,2),16);
+    const g = parseInt(hex.slice(2,4),16);
+    const b = parseInt(hex.slice(4,6),16);
+    // simple darken
+    const darken = (c) => Math.max(0, c - 40);
+    document.documentElement.style.setProperty('--brand-dark', `rgb(${darken(r)},${darken(g)},${darken(b)})`);
+    document.documentElement.style.setProperty('--brand-light', `rgb(${Math.min(255,r+60)},${Math.min(255,g+60)},${Math.min(255,b+60)})`);
+  }, [tweaks.brandColor]);
+
+  useEffect(() => {
+    const strip = document.getElementById('strip');
+    if (!strip) return;
+    if (tweaks.heroStyle === 'dark') {
+      document.documentElement.style.setProperty('--bg', '#0f0c1e');
+      document.documentElement.style.setProperty('--text', '#f0ecff');
+      document.documentElement.style.setProperty('--text-muted', '#a89fd0');
+      document.documentElement.style.setProperty('--bg-card', '#1a1633');
+      document.documentElement.style.setProperty('--border', 'rgba(157,123,250,0.2)');
+    } else {
+      document.documentElement.style.setProperty('--bg', '#F8F9FF');
+      document.documentElement.style.setProperty('--text', '#2D3748');
+      document.documentElement.style.setProperty('--text-muted', '#718096');
+      document.documentElement.style.setProperty('--bg-card', '#FFFFFF');
+      document.documentElement.style.setProperty('--border', 'rgba(157,123,250,0.15)');
+    }
+  }, [tweaks.heroStyle]);
+
+  useEffect(() => {
+    document.querySelectorAll('.benefit-card').forEach(card => {
+      if (tweaks.cardStyle === 'filled') {
+        card.style.background = 'rgba(157,123,250,0.06)';
+      } else if (tweaks.cardStyle === 'shadow') {
+        card.style.background = 'white';
+        card.style.boxShadow = '0 4px 24px rgba(0,0,0,0.07)';
+        card.style.border = '1px solid rgba(0,0,0,0.05)';
+      } else {
+        card.style.background = '';
+        card.style.boxShadow = '';
+        card.style.border = '';
+      }
+    });
+  }, [tweaks.cardStyle]);
+
+  useEffect(() => {
+    const scale = tweaks.fontSize === 'large' ? '1.08' : tweaks.fontSize === 'small' ? '0.93' : '1';
+    document.body.style.fontSize = `calc(${scale} * 1em)`;
+  }, [tweaks.fontSize]);
+
+  return (
+    <TweaksPanel title="Tweaks">
+      <TweakColor id="brandColor" label="Cor da Marca" value={tweaks.brandColor} onChange={v => setTweak('brandColor', v)} />
+      <TweakRadio id="heroStyle" label="Tema" value={tweaks.heroStyle} onChange={v => setTweak('heroStyle', v)}
+        options={[{value:'aurora',label:'Aurora'},{value:'dark',label:'Dark'}]} />
+      <TweakRadio id="cardStyle" label="Estilo dos Cards" value={tweaks.cardStyle} onChange={v => setTweak('cardStyle', v)}
+        options={[{value:'bordered',label:'Borda'},{value:'filled',label:'Preenchido'},{value:'shadow',label:'Sombra'}]} />
+      <TweakRadio id="fontSize" label="Tamanho do Texto" value={tweaks.fontSize} onChange={v => setTweak('fontSize', v)}
+        options={[{value:'small',label:'P'},{value:'default',label:'M'},{value:'large',label:'G'}]} />
+    </TweaksPanel>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('tweaks-root')).render(<SmartChatTweaks />);
+</script>
+<div id="tweaks-root"></div>
+
+</body>
+</html>
